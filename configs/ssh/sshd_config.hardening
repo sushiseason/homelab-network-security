@@ -1,0 +1,31 @@
+# SSH daemon hardening
+# --------------------
+# These directives were appended to /etc/ssh/sshd_config. Settings that appear
+# later in the file take precedence, so appending is safe even if defaults
+# exist earlier.
+#
+# ALWAYS validate before restarting the daemon:
+#     sudo sshd -t          # no output = config is valid
+#     sudo systemctl restart ssh
+# And test a NEW session in a separate terminal before closing your current
+# one, so a mistake can't lock you out.
+
+# --- Authentication: keys only, no passwords, no root ----------------------
+PasswordAuthentication no
+PermitRootLogin no
+PubkeyAuthentication yes
+# Inbound auth is a hardware-backed FIDO2 key (ed25519-sk) — private key
+# lives on a physical security key and requires PIN + touch to use.
+
+# --- Idle session timeout ---------------------------------------------------
+# Disconnect idle sessions: 300s x 2 missed keepalives = ~10 min ceiling.
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+# --- Reduce attack surface --------------------------------------------------
+X11Forwarding no
+
+# --- Auditability -----------------------------------------------------------
+# VERBOSE logs the key fingerprint used for each login — useful for review
+# and for feeding an SSH login watcher / SIEM later.
+LogLevel VERBOSE

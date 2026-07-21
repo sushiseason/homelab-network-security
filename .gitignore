@@ -1,0 +1,14 @@
+# Never commit real secrets or environment-specific artifacts
+*.key
+*.pem
+*_sk
+*_sk.pub
+authorized_keys
+known_hosts
+*.img
+*.img.gz
+root.key
+
+# OS cruft
+.DS_Store
+Thumbs.db

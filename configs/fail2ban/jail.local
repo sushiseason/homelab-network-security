@@ -1,0 +1,39 @@
+# fail2ban — SSH brute-force protection
+# -------------------------------------
+# Path: /etc/fail2ban/jail.local  (jail.local overrides jail.conf; never edit
+# jail.conf directly so package updates don't clobber your changes).
+#
+# NOTE: This is a representative, documented template reflecting the intent of
+# the deployed setup — review the values and adjust to your own risk tolerance
+# before using. On Debian Trixie / systemd hosts, the systemd journal backend
+# is used because traditional /var/log/auth.log does not exist by default.
+#
+# Reload after editing:
+#     sudo systemctl restart fail2ban
+#     sudo fail2ban-client status
+#     sudo fail2ban-client status sshd
+
+[DEFAULT]
+# How long a banned host stays banned.
+bantime  = 1h
+
+# Window in which failures are counted toward maxretry.
+findtime = 10m
+
+# Failures allowed within findtime before a ban.
+maxretry = 5
+
+# Never ban the local network (avoid locking yourself out from the LAN).
+# Substitute your own subnet.
+ignoreip = 127.0.0.1/8 ::1 192.168.X.0/24
+
+# Read auth events from the systemd journal (no auth.log on this distro).
+backend  = systemd
+
+[sshd]
+enabled  = true
+port     = ssh
+# With key-only auth, failed password attempts can't succeed anyway — but
+# banning them still cuts log noise and slows down scanners.
+maxretry = 4
+bantime  = 2h
